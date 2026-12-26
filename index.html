@@ -1,71 +1,40 @@
 
 
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Surprise</title>
+name: Deploy static content to Pages
 
-<meta property="og:title" content="SURPRISE">
-<meta property="og:image" content="https://kompanetslev9-wq.github.io/meme/preview.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:type" content="website">
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
 
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://kompanetslev9-wq.github.io/meme/preview.jpg">
+permissions:
+  contents: read
+  pages: write
+  id-token: write
 
-<style>
-body {
-    margin: 0;
-    background: black;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-    overflow: hidden;
-}
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
 
-#preview {
-    max-width: 90%;
-    max-height: 90%;
-    cursor: pointer;
-}
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
-video {
-    display: none;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
-</style>
-</head>
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
 
-<body>
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "."
 
-<img id="preview" src="preview.jpg" alt="Play video">
-
-<video id="video" controls playsinline>
-    <source src="meme.mp4" type="video/mp4">
-</video>
-
-<script>
-const preview = document.getElementById("preview");
-const video = document.getElementById("video");
-
-preview.addEventListener("click", async () => {
-    preview.style.display = "none";
-    video.style.display = "block";
-
-    try {
-        await video.play();
-    } catch (error) {
-        video.controls = true;
-    }
-});
-</script>
-
-</body>
-</html>
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5
 
